@@ -122,3 +122,11 @@ test("$ patterns in a link URL are written as typed", async () => {
   assert.equal(target.replace(/&apos;/g, "'").replace(/&amp;/g, "&"), url);
   assert.equal(rels.split("</Relationships>").length, 2);
 });
+
+test("a break next to a heading adds no empty slide", () => {
+  const titles = (source: string) => parseNote(source, "x").map((s) => s.title.map((r) => r.text).join(""));
+  assert.deepEqual(titles("## One\n\ntext a\n\n---\n\n## Two\n\ntext b\n"), ["x", "One", "Two"]);
+  assert.deepEqual(titles("## One\n\n---\n\ntext\n\n---\n\n---\n\nmore\n\n---\n"), ["x", "One", "One"]);
+  assert.deepEqual(titles("# Part\n\n---\n\n## Two\n\ntext\n"), ["x", "Part", "Two"]);
+  assert.deepEqual(titles("## Bare\n\n---\n\n## Two\n\nNote: kept\n\n---\n\ntail"), ["x", "Bare", "Two", "Two"]);
+});

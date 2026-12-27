@@ -15,7 +15,7 @@ Turn an Obsidian note into an editable PowerPoint file. Free on a plain design. 
 | `title:` property, or the file name | Title slide (`subtitle`, `author` and `date` go under it) |
 | `#` heading, when the note also has `##` | Section slide |
 | `##` heading (or `#` if there is no `##`) | New slide |
-| `---` | New slide with the same title |
+| `---` | New slide with the same title (no extra slide before a heading) |
 | Lists, paragraphs, `###` headings, code | Editable text |
 | Tables | Editable PowerPoint tables |
 | PNG, JPEG and GIF images | Pictures |

@@ -1,7 +1,7 @@
 {
   "id": "deck-on-your-template",
   "name": "Deck on Your Template",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.5.0",
   "description": "Turn a note into an editable PowerPoint file, on your own .pptx or .potx template using its layouts.",
   "author": "Inducive",

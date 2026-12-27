@@ -126,6 +126,7 @@ export function parseNote(source: string, noteName: string): Slide[] {
   let current: Slide = title;
   let pending: Token[] = [];
   let inNotes = false;
+  const breaks = new Set<Slide>();
 
   const flush = () => {
     walk(pending, current.blocks);
@@ -146,7 +147,11 @@ export function parseNote(source: string, noteName: string): Slide[] {
       continue;
     }
     if (token.type === "hr") {
+      flush();
+      inNotes = false;
+      if (current.kind === "content" && !current.blocks.length && !current.notes.some(Boolean)) continue;
       open({ kind: "content", title: current.kind === "content" ? current.title : [], blocks: [], notes: [] });
+      breaks.add(current);
       continue;
     }
     if (inNotes) {
@@ -173,5 +178,5 @@ export function parseNote(source: string, noteName: string): Slide[] {
     title.notes = [];
     slides.splice(1, 0, intro);
   }
-  return slides.filter((s) => s.kind !== "content" || s.blocks.length || s.title.length || s.notes.length);
+  return slides.filter((s) => s.kind !== "content" || s.blocks.length || s.notes.length || (s.title.length && !breaks.has(s)));
 }
