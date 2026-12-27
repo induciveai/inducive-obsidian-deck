@@ -90,10 +90,11 @@ test("code keeps its wikilinks and comments are dropped", () => {
   assert.equal(slide.blocks[0].kind === "text" && slide.blocks[0].paras[0].runs.map((r) => r.text).join("").trim(), "[[keep]]");
 });
 
-test("licence accepts a paid key and refuses refunded or unknown ones", async () => {
+test("licence accepts a paid key and refuses test, refunded or unknown ones", async () => {
   const answer = (status: number, json: unknown) => async () => ({ status, json });
   assert.equal(await checkLicence("k", answer(200, { success: true, purchase: {} }), "p"), true);
   assert.equal(await checkLicence("k", answer(200, { success: true, purchase: { refunded: true } }), "p"), false);
+  assert.equal(await checkLicence("k", answer(200, { success: true, purchase: { test: true } }), "p"), false);
   assert.equal(await checkLicence("k", answer(404, { success: false }), "p"), false);
   await assert.rejects(checkLicence("k", answer(503, undefined), "p"));
 });
