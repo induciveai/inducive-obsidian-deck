@@ -1,6 +1,7 @@
 import { Notice, Plugin, PluginSettingTab, requestUrl, Setting, TFile, type App } from "obsidian";
 import { buildDeck, listLayouts } from "./build.ts";
 import { builtinTemplate } from "./builtin.ts";
+import { linkPath } from "./image.ts";
 import type { Choice, Role } from "./layouts.ts";
 import { BUY_URL, checkLicence, PREVIEW_SLIDES } from "./licence.ts";
 import { parseNote } from "./markdown.ts";
@@ -36,8 +37,7 @@ export default class DeckPlugin extends Plugin {
     const template = onTemplate ? await this.templateData() : builtinTemplate();
     const preview = onTemplate && !this.settings.licensed;
     const images = async (src: string) => {
-      const path = decodeURIComponent(src);
-      const file = this.app.metadataCache.getFirstLinkpathDest(path, note.path);
+      const file = this.app.metadataCache.getFirstLinkpathDest(linkPath(src), note.path);
       return file ? new Uint8Array(await this.app.vault.readBinary(file)) : undefined;
     };
     const slides = parseNote(await this.app.vault.cachedRead(note), note.basename);

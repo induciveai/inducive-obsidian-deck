@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { buildDeck, listLayouts } from "../src/build.ts";
 import { builtinTemplate } from "../src/builtin.ts";
+import { linkPath } from "../src/image.ts";
 import { checkLicence } from "../src/licence.ts";
 import { parseNote } from "../src/markdown.ts";
 
@@ -99,4 +100,24 @@ test("licence accepts a paid key and refuses refunded or unknown ones", async ()
 
 test("a file that is not PowerPoint is refused in plain words", async () => {
   await assert.rejects(buildDeck(strToU8("nope"), [], () => undefined), /not a \.pptx/);
+});
+
+test("a literal % in an image name does not abort the export", async () => {
+  assert.equal(linkPath("my%20photo.png"), "my photo.png");
+  const asked: string[] = [];
+  const result = await buildDeck(builtinTemplate(), parseNote("## P\n![[100%.png]]\n![x](<50% off.png>)", "x"), (src) => {
+    asked.push(linkPath(src));
+    return undefined;
+  });
+  assert.deepEqual(asked, ["100%.png", "50% off.png"]);
+  assert.equal(result.warnings.length, 2);
+});
+
+test("$ patterns in a link URL are written as typed", async () => {
+  const url = "https://e.com/?a=$&b=$$&c=$'&d=$`";
+  const result = await buildDeck(builtinTemplate(), parseNote(`## L\n[l](<${url}>)`, "x"), () => undefined);
+  const rels = read(result.data)("ppt/slides/_rels/slide2.xml.rels");
+  const target = /Target="([^"]*)" TargetMode="External"/.exec(rels)?.[1] ?? "";
+  assert.equal(target.replace(/&apos;/g, "'").replace(/&amp;/g, "&"), url);
+  assert.equal(rels.split("</Relationships>").length, 2);
 });

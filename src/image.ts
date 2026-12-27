@@ -17,3 +17,11 @@ export function imageInfo(data: Uint8Array): ImageInfo | undefined {
   }
   return undefined;
 }
+
+export function linkPath(src: string): string {
+  try {
+    return decodeURIComponent(src);
+  } catch {
+    return src;
+  }
+}

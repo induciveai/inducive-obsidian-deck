@@ -66,7 +66,7 @@ export class Package {
     let n = 1;
     while (xml.includes(`Id="rId${n}"`)) n++;
     const rel = `<Relationship Id="rId${n}" Type="${fullType}" Target="${esc(target)}"${external ? ' TargetMode="External"' : ""}/>`;
-    this.set(path, xml.replace(/<Relationships\b([^>]*?)\/>/, "<Relationships$1></Relationships>").replace("</Relationships>", `${rel}</Relationships>`));
+    this.set(path, xml.replace(/<Relationships\b([^>]*?)\/>/, "<Relationships$1></Relationships>").replace("</Relationships>", () => `${rel}</Relationships>`));
     return `rId${n}`;
   }
 
