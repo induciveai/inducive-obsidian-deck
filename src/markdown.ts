@@ -147,9 +147,6 @@ export function parseNote(source: string, noteName: string): Slide[] {
       continue;
     }
     if (token.type === "hr") {
-      flush();
-      inNotes = false;
-      if (current.kind === "content" && !current.blocks.length && !current.notes.some(Boolean)) continue;
       open({ kind: "content", title: current.kind === "content" ? current.title : [], blocks: [], notes: [] });
       breaks.add(current);
       continue;

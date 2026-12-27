@@ -126,7 +126,9 @@ test("$ patterns in a link URL are written as typed", async () => {
 test("a break next to a heading adds no empty slide", () => {
   const titles = (source: string) => parseNote(source, "x").map((s) => s.title.map((r) => r.text).join(""));
   assert.deepEqual(titles("## One\n\ntext a\n\n---\n\n## Two\n\ntext b\n"), ["x", "One", "Two"]);
-  assert.deepEqual(titles("## One\n\n---\n\ntext\n\n---\n\n---\n\nmore\n\n---\n"), ["x", "One", "One"]);
+  assert.deepEqual(titles("## One\n\n---\n\ntext\n\n---\n\n---\n\nmore\n\n---\n"), ["x", "One", "One", "One"]);
+  assert.deepEqual(titles("## Part 2\n\n---\n\n- bullet\n"), ["x", "Part 2", "Part 2"]);
+  assert.deepEqual(titles("## A\n\n---\n\n![a](a.png)\n"), ["x", "A", "A"]);
   assert.deepEqual(titles("# Part\n\n---\n\n## Two\n\ntext\n"), ["x", "Part", "Two"]);
   assert.deepEqual(titles("## Bare\n\n---\n\n## Two\n\nNote: kept\n\n---\n\ntail"), ["x", "Bare", "Two", "Two"]);
 });
