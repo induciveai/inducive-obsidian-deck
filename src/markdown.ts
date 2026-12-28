@@ -142,7 +142,7 @@ export function parseNote(source: string, noteName: string): Slide[] {
   for (const token of tokens) {
     if (token.type === "heading" && token.depth <= slideLevel) {
       const { runs } = textOf(token.tokens);
-      if (slides.length === 1 && !pending.length && token.depth === 1 && plain(runs).trim() === plain(title.title).trim()) continue;
+      if (slides.length === 1 && token.depth === 1 && pending.every((t) => t.type === "space") && plain(runs).trim() === plain(title.title).trim()) continue;
       open({ kind: token.depth < slideLevel ? "section" : "content", title: runs, blocks: [], notes: [] });
       continue;
     }
