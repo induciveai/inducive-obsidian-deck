@@ -132,3 +132,12 @@ test("a break next to a heading adds no empty slide", () => {
   assert.deepEqual(titles("# Part\n\n---\n\n## Two\n\ntext\n"), ["x", "Part", "Two"]);
   assert.deepEqual(titles("## Bare\n\n---\n\n## Two\n\nNote: kept\n\n---\n\ntail"), ["x", "Bare", "Two", "Two"]);
 });
+
+test("a blank line before the first heading adds no second title slide", () => {
+  const body = "\n# Uno\n\ntext\n\n## Due\n\nx";
+  for (const source of [`---\nmarp: true\n---\n${body}`, body]) {
+    const slides = parseNote(source, "Uno");
+    assert.deepEqual(slides.map((s) => s.kind), ["title", "content", "content"]);
+    assert.deepEqual(slides.map((s) => s.title.map((r) => r.text).join("")), ["Uno", "", "Due"]);
+  }
+});
